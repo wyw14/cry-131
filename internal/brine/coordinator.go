@@ -62,6 +62,13 @@ func (c *Coordinator) ConfirmZeroFlow(circuitID string, epoch uint64, measured f
 	if !ok {
 		return Circuit{}, fmt.Errorf("brine circuit not found")
 	}
+	// The zero-flow confirmation must belong to the current reversal cycle.
+	// A confirmation left over from a previous (e.g. timed-out) round must not
+	// authorize the reverse startup, otherwise the reversing valve can open
+	// while the pump still has flow.
+	if epoch != value.CommandEpoch {
+		return Circuit{}, fmt.Errorf("reversal confirmation rejected for stale epoch")
+	}
 	if measured > 0.05 {
 		return Circuit{}, fmt.Errorf("brine flow has not stopped")
 	}
