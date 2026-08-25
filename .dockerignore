@@ -1,0 +1,12 @@
+.git
+.claude
+.verification-cache
+var
+*.log
+*.tmp
+runner
+evidence
+private_oracles
+workspaces
+case_metadata
+cases
