@@ -83,6 +83,13 @@ func currentEpoch(coordinator interface {
 }
 
 func (r *Runtime) EvaluateAndOpen(rinkID, sessionID, runID string) (model.PermitDecision, error) {
+	// Rink supervision starts from venue dehumidification evidence and then
+	// confirms the open permit and rink session belong to the current session
+	// generation. Verify ownership first so a stale session cannot drive the
+	// dewpoint window, permit decision, or rink open with expired evidence.
+	if _, err := r.Sessions.RequireOwnership(rinkID, sessionID, currentEpoch(r.Sessions, rinkID)); err != nil {
+		return model.PermitDecision{}, err
+	}
 	profile, err := r.Sensors.BuildProfile(rinkID, sessionID, runID)
 	if err != nil {
 		return model.PermitDecision{}, err

@@ -43,6 +43,13 @@ func (c *Coordinator) EvaluateWindow(rinkID, sessionID string, at time.Time) (ti
 		}
 		if continuousStart.IsZero() {
 			continuousStart = value.At
+		} else if value.At.Sub(previous) > policy.MaximumGap {
+			// A sampling interruption longer than the tolerated telemetry gap (for
+			// example a dehumidification probe dropping offline with no readings
+			// recorded during the outage) breaks continuity: the dewpoint dwell must
+			// re-accumulate from this reading instead of spanning the outage, so a
+			// single recovered value cannot immediately satisfy the dwell.
+			continuousStart = value.At
 		}
 		previous = value.At
 	}
