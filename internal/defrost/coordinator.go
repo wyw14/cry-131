@@ -60,6 +60,12 @@ func (c *Coordinator) Complete(taskID, sessionID string) (Task, error) {
 	if task.SessionID != sessionID {
 		return Task{}, fmt.Errorf("defrost completion belongs to a stale session")
 	}
+	// An expired completion arrives after the rink has moved on to a newer
+	// session. It must not rebind the brine path now owned by the current
+	// session, so reject before touching the defrost circuit.
+	if !c.sessions.HasCurrentGeneration(task.RinkID, task.SessionID) {
+		return Task{}, fmt.Errorf("defrost completion expired: session no longer owns rink")
+	}
 	if _, err := c.brine.Isolate(task.RinkID, task.SessionID, false); err != nil {
 		return Task{}, err
 	}
