@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IceArena Incidents</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-view="incidents">
+  <header class="topbar"><a class="brand" href="/operations"><span class="brand-mark">IA</span><span>IceArena</span></a><nav aria-label="Primary"><a href="/operations">Operations</a><a href="/equipment">Equipment</a><a href="/interlocks">Interlocks</a><a class="active" href="/incidents">Incidents</a></nav><div class="status-line"><span id="health-dot" class="dot"></span><span id="health-label">Connecting</span><button class="icon-button" id="refresh" title="Refresh" aria-label="Refresh">↻</button></div></header>
+  <main>
+    <section class="page-heading"><div><p class="eyebrow">Event response</p><h1>Incidents</h1></div><div class="timestamp" id="timestamp"></div></section>
+    <section class="metrics" id="metrics"></section>
+    <section class="workspace"><div class="section-heading"><h2>Incident queue</h2><span id="incident-count" class="count"></span></div><div class="table-scroll"><table><thead><tr><th>Severity</th><th>Rink</th><th>Message</th><th>State</th><th>Raised</th><th></th></tr></thead><tbody id="incident-rows"></tbody></table></div></section>
+    <section class="workspace"><div class="section-heading"><h2>Event stream</h2><span>Latest persisted transitions</span></div><div id="event-stream" class="event-stream"></div></section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
