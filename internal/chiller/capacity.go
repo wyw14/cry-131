@@ -7,8 +7,16 @@ import (
 	"github.com/google/uuid"
 )
 
+// Reserve arbitrates defrost capacity against a single condenser budget shared
+// across every rink. The purge, limit check, and lease insertion must happen under
+// one critical section: dropping the lock between the check and the insert lets two
+// concurrent defrosts each observe headroom that the other is about to consume, so
+// both get granted and the reserved total blows past the condenser limit. The brine
+// circuit is only switched after Acquire succeeds, so a task denied here never
+// reaches brine.Isolate.
 func (s *State) Reserve(rinkID, sessionID string, kilowatts float64, ttl time.Duration) (CapacityLease, error) {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	now := time.Now().UTC()
 	used := 0.0
 	for id, lease := range s.leases {
@@ -18,15 +26,11 @@ func (s *State) Reserve(rinkID, sessionID string, kilowatts float64, ttl time.Du
 		}
 		used += lease.Kilowatts
 	}
-	s.mu.Unlock()
 	if kilowatts <= 0 || used+kilowatts > s.capacity {
 		return CapacityLease{}, fmt.Errorf("condenser capacity unavailable")
 	}
-	time.Sleep(2 * time.Millisecond)
 	lease := CapacityLease{ID: uuid.NewString(), RinkID: rinkID, SessionID: sessionID, Kilowatts: kilowatts, ExpiresAt: now.Add(ttl)}
-	s.mu.Lock()
 	s.leases[lease.ID] = lease
-	s.mu.Unlock()
 	return lease, nil
 }
 
